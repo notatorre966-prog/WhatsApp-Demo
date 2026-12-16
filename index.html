@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat Demo</title>
+
+<style>
+body {
+    background:#e9edef;
+    font-family:Arial;
+    margin:0;
+}
+
+header {
+    background:#075e54;
+    color:white;
+    padding:20px;
+    font-size:22px;
+}
+
+main {
+    padding:15px;
+}
+
+#messages {
+    background:white;
+    min-height:300px;
+    padding:12px;
+    border-radius:10px;
+}
+
+.message {
+    background:#d9fdd3;
+    padding:12px;
+    margin:10px;
+    border-radius:10px;
+    overflow-wrap:anywhere;
+}
+
+form {
+    display:flex;
+    gap:5px;
+    margin-top:15px;
+}
+
+input {
+    flex:1;
+    padding:14px;
+    border:0;
+    border-radius:20px;
+}
+
+button {
+    background:#075e54;
+    color:white;
+    border:0;
+    padding:12px;
+    border-radius:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>Chat Demo</header>
+
+<main>
+
+<p>DEMONSTRAÇÃO — CHAT DE TESTE</p>
+
+<div id="messages"></div>
+
+<form id="form">
+<input id="msg" placeholder="Escreve uma mensagem..." maxlength="500">
+<button>Enviar</button>
+</form>
+
+<p id="status"></p>
+
+</main>
+
+<script>
+const form = document.getElementById("form");
+
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const input = document.getElementById("msg");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    try {
+        const response = await fetch("server.php", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({message})
+        });
+
+        if (!response.ok) throw new Error("Erro no envio");
+
+        const result = await response.json();
+
+        const div = document.createElement("div");
+        div.className = "message";
+        div.textContent = message;
+
+        document.getElementById("messages").appendChild(div);
+
+        document.getElementById("status").textContent =
+            result.status;
+
+        input.value = "";
+
+    } catch(error) {
+        document.getElementById("status").textContent =
+            "Erro: " + error.message;
+    }
+});
+</script>
+
+</body>
+</html>
